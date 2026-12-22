@@ -1,0 +1,334 @@
+
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAYA VOICE</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:#07152e;
+color:white;
+font-family:Arial,sans-serif;
+}
+
+header{
+background:#102a50;
+padding:25px 15px;
+text-align:center;
+font-size:27px;
+font-weight:bold;
+letter-spacing:2px;
+}
+
+.logo{
+width:75px;
+height:75px;
+border-radius:50%;
+background:#1769d2;
+display:grid;
+place-items:center;
+font-size:35px;
+margin:15px auto;
+}
+
+main{padding:15px}
+h2{text-align:center;color:#8bd9ff}
+
+button{
+width:100%;
+padding:17px;
+margin:8px 0;
+border:0;
+border-radius:14px;
+background:#1769d2;
+color:white;
+font-size:17px;
+font-weight:bold;
+}
+
+button:active{background:#2678d7}
+#room{display:none}
+#home{text-align:center}
+
+.seats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-top:20px;
+}
+
+.seat{
+background:#102a50;
+border:1px solid #3476c9;
+border-radius:15px;
+padding:22px 5px;
+text-align:center;
+}
+
+.seat span{
+display:block;
+font-size:28px;
+}
+
+#messages{
+background:#102a50;
+border-radius:12px;
+padding:12px;
+height:130px;
+overflow:auto;
+margin-top:15px;
+}
+
+input{
+width:68%;
+padding:13px;
+border-radius:10px;
+border:0;
+}
+
+.small{
+font-size:13px;
+color:#a9c9ed;
+}
+</style>
+</head>
+
+<body>
+
+<header>KAYA VOICE</header>
+
+<main>
+
+<section id="home">
+<div class="logo">🎙️</div>
+<h2>SESİNİ DUYUR!</h2>
+<p class="small">Arkadaşlarınla buluş, sohbet et, eğlen!</p>
+<button onclick="openRoom()">🎧 SESLİ ODALARA GİR</button>
+</section>
+
+<section id="room">
+
+<h2>🎙️ KAYA VOICE ODASI</h2>
+<p style="text-align:center">Hoş geldin!</p>
+
+<div class="seats">
+
+<div class="seat" onclick="sitSeat(1)">
+<span>👑</span>Sunucu
+</div>
+
+<div class="seat" onclick="sitSeat(2)">
+<span>🎤</span>Koltuk 2
+</div>
+
+<div class="seat" onclick="sitSeat(3)">
+<span>🎤</span>Koltuk 3
+</div>
+
+<div class="seat" onclick="sitSeat(4)">
+<span>🎤</span>Koltuk 4
+</div>
+
+<div class="seat" onclick="sitSeat(5)">
+<span>🎤</span>Koltuk 5
+</div>
+
+<div class="seat" onclick="sitSeat(6)">
+<span>🎤</span>Koltuk 6
+</div>
+
+<div class="seat" onclick="sitSeat(7)">
+<span>🎤</span>Koltuk 7
+</div>
+
+<div class="seat" onclick="sitSeat(8)">
+<span>🎤</span>Koltuk 8
+</div>
+
+</div>
+
+<button onclick="mic()">🎙️ MİKROFONU AÇ / KAPAT</button>
+
+<p id="micStatus" class="small" style="text-align:center">
+Mikrofon kapalı
+</p>
+
+<h3>💬 Oda Sohbeti</h3>
+
+<div id="messages">KAYA VOICE'a hoş geldin!</div>
+
+<div style="display:flex;gap:7px;margin-top:10px">
+<input id="msg" placeholder="Mesajını yaz...">
+<button style="width:30%;margin:0" onclick="sendMsg()">GÖNDER</button>
+</div>
+
+<button onclick="closeRoom()" style="background:#a83242">
+ODADAN ÇIK
+</button>
+
+</section>
+</main>
+
+<script>
+let micOn = false;
+let microphoneStream = null;
+
+function openRoom(){
+document.getElementById("home").style.display="none";
+document.getElementById("room").style.display="block";
+}
+
+function sitSeat(number){
+
+const seats = document.querySelectorAll("#room .seat");
+const chosen = seats[number - 1];
+
+if(!chosen) return;
+
+if(chosen.dataset.mine !== "true" &&
+chosen.dataset.occupied === "true"){
+alert("Bu koltuk dolu!");
+return;
+}
+
+seats.forEach(seat => {
+if(seat.dataset.mine === "true"){
+seat.dataset.occupied = "false";
+seat.dataset.mine = "false";
+seat.innerHTML = seat.dataset.label;
+}
+});
+
+if(!chosen.dataset.label){
+chosen.dataset.label = chosen.innerHTML;
+}
+
+chosen.dataset.occupied = "true";
+chosen.dataset.mine = "true";
+chosen.innerHTML = "<span>🧑</span>Sen";
+}
+
+async function mic(){
+
+try{
+
+if(!micOn){
+
+microphoneStream = await navigator.mediaDevices.getUserMedia({
+audio:true
+});
+
+micOn = true;
+
+document.getElementById("micStatus").innerText =
+"🟢 Mikrofon açık";
+
+}else{
+
+microphoneStream.getTracks().forEach(track=>track.stop());
+microphoneStream = null;
+micOn = false;
+
+document.getElementById("micStatus").innerText =
+"🔴 Mikrofon kapalı";
+
+}
+
+}catch(error){
+
+alert("Mikrofon açılamadı. HTTPS bağlantısını ve telefon izinlerini kontrol et.");
+
+}
+}
+
+function closeRoom(){
+
+if(microphoneStream){
+microphoneStream.getTracks().forEach(track=>track.stop());
+microphoneStream = null;
+}
+
+micOn = false;
+
+document.getElementById("micStatus").innerText =
+"Mikrofon kapalı";
+
+document.getElementById("room").style.display="none";
+document.getElementById("home").style.display="block";
+}
+
+function sendMsg(){
+
+let input = document.getElementById("msg");
+let message = input.value.trim();
+
+if(message){
+
+let box = document.getElementById("messages");
+let line = document.createElement("p");
+
+line.textContent = "💬 " + message;
+
+box.appendChild(line);
+box.scrollTop = box.scrollHeight;
+input.value = "";
+
+}
+}
+</script>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+
+import { getDatabase } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+  import {
+  ref,
+  set,
+  onValue,
+  remove
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+  import {
+  getAuth,
+  signInAnonymously
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+const firebaseConfig = {
+apiKey: "AIzaSyA2YySATz05lg_XIO1T_3gSaXHqnlAvzi8",
+authDomain: "kaya-voice.firebaseapp.com",
+databaseURL: "https://kaya-voice-default-rtdb.firebaseio.com",
+projectId: "kaya-voice",
+storageBucket: "kaya-voice.firebasestorage.app",
+messagingSenderId: "805988251319",
+appId: "1:805988251319:web:eb3ee46217e0be1377ff32",
+measurementId: "G-0SM4EFVN92"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+const auth = getAuth(app);
+
+signInAnonymously(auth)
+  .then(() => {
+    console.log("Kaya Voice kullanıcı girişi başarılı!");
+  })
+  .catch((error) => {
+    console.error("Giriş hatası:", error);
+  });
+
+window.kayaAuth = auth;
+console.log("Kaya Voice kullanıcı girişi başarılı!");
+  window.kayaDatabase = database;
+
+console.log("Kaya Voice Firebase bağlantısı hazır!");
+
+</script>
+
+</body>
+</html>
